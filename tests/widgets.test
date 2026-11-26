@@ -1,0 +1,132 @@
+package require tcltest
+namespace import ::tcltest::test
+set root [file dirname [file dirname [file normalize [info script]]]]
+lappend auto_path $root
+foreach {provider version} {ttrek-web-user 1.2.0 ttrek-web-forum 1.1.0} {
+    try {
+        package require $provider $version
+    } trap {TCL PACKAGE UNFOUND} {message options} {
+        if {$message ne "can't find package $provider $version"} {return -options $options $message}
+        puts "Skipping dashboard integration tests. Requires $provider $version."
+        exit 77
+    }
+}
+source [file join $root examples dashboard.tcl]
+namespace eval ::widgettest {
+    variable reads {}
+    proc record {command op} {variable reads; lappend reads [lindex $command 2]}
+    proc forum_reads {} {
+        variable reads
+        lmap statement $reads {
+            if {[dict getdef $statement table name {}] ne "web_forum_topics"} continue
+            set statement
+        }
+    }
+    proc dispatch {{headers {}}} {
+        $::router dispatch [dict create method GET path /dashboard headers $headers] {addr 127.0.0.1}
+    }
+}
+set ::env(ENV) LOCAL
+set db [::ttrek::web::user::connect {db_dialect sqlite sqlite_path :memory:}]
+set aead [::tink::register_keyset [::tink::aead::create_keyset AES256_GCM]]
+set mac [::tink::register_keyset [::tink::mac::create_keyset HMAC_SHA256]]
+set router [::tpathexp::router]
+try {
+    ::ttrek::web::user::initdb $db {db_dialect sqlite}
+    ::ttrek::web::forum::initdb $db
+    set store [::ttrek::web::user::create -connection $db -config [dict create tenant club aead $aead mac $mac \
+        email_hash_salt test db_dialect sqlite require_https_origin false secure_cookies false require_email_delivery false aws_email_enabled false]]
+    set auth [::ttrek::web::user::mount $router -store $store -config {prefix /members origin http://localhost:8080}]
+    set forum [::ttrek::web::forum::mount $router -store $store -user $auth -prefix /discuss]
+    set registry [::widget_dashboard::mount $router $auth $forum]
+    set uid user_[::ksuid::generate_ksuid]
+    set email person@example.test
+    ::ttrek::web::user::insert $store web_user_users [dict create id $uid active 1 verified 1 \
+        email_key [::ttrek::web::user::email_key $store $email] email [::ttrek::web::user::seal $store $email [list email $uid]] \
+        password unused mfa_secret {} last_step -1 revision 0 created_at 1]
+    ::ttrek::web::user::save_profile $store $uid [dict create display_name {Jo & Sam}]
+    set token [::ttrek::web::user::new_session $store auth $uid]
+    set cookie [lindex [split [dict get [::ttrek::web::user::set_cookie $auth {} $token] headers Set-Cookie] {;}] 0]
+    foreach {title time status hidden tenant} {
+        Old 1 published 0 club Two 2 published 0 club Three 3 published 0 club
+        Four 4 published 0 club Five 5 published 0 club {Six & Seven} 6 published 0 club
+        Concealed 7 published 1 club Pending 8 pending 0 club Elsewhere 9 published 0 different
+    } {
+        ::ttrek::web::forum::insert [dict replace $store -tenant $tenant] web_forum_topics [dict create \
+            id [::ttrek::web::forum::new_id topics] author $uid title $title body {Full post content} \
+            created_at $time status $status hidden $hidden]
+    }
+    trace add execution ::tpersist::db_execute enter ::widgettest::record
+
+    test collect-1 {validated explicit selections including required properties, without SQL} -body {
+        set ::widgettest::reads {}
+        set results {}
+        foreach specs [list {} {user} {user/missing} {user/profile_card} {{forum/recent_discussions {limit 21}}} \
+                {{forum/recent_discussions {unexpected 1}}} {user/account_actions user/account_actions}] {
+            lappend results [catch {$registry collect {*}$specs}]
+        }
+        set plan [$registry collect user/account_actions {forum/recent_discussions {limit 5}}]
+        list $results [dict keys [dict get $plan instances]] [llength $::widgettest::reads]
+    } -result {{1 1 1 1 1 1 1} {user/account_actions forum/recent_discussions} 0}
+
+    test dashboard-guest {actual route omits account data and fetches five projected visible topics in one query} -body {
+        set ::widgettest::reads {}
+        set response [::widgettest::dispatch]
+        set body [dict get $response body]
+        set queries [::widgettest::forum_reads]
+        set query [lindex $queries 0]
+        list [dict get $response statusCode] [llength $queries] \
+            [lmap col [dict get $query columns] {dict get $col name}] \
+            [regexp -all {href="/discuss/topic/} $body] [string match {*Six &amp; Seven*Five*Four*Three*Two*} $body] \
+            [regexp {Your account|Sign out|Full post content|Pending|Concealed|Elsewhere|>Old<} $body]
+    } -result {200 1 {id title last_activity_at} 5 1 0}
+
+    test widget-isolation {permissions checked before providers, repeat placements reuse materialized fields} -body {
+        set ::widgettest::reads {}
+        set plan [$registry collect [list user/profile_card [dict create user_id $uid] author] \
+            {forum/recent_discussions {limit 1} first} {forum/recent_discussions {limit 1} second}]
+        set html [$registry render {} {} {} [dict get $plan template] {} -widgets $plan]
+        list [llength [::widgettest::forum_reads]] [regexp -all {Six &amp; Seven} $html] [regexp {Jo &amp; Sam} $html] \
+            [regexp {person@example} $html] [catch {$registry fields {instances {bad {unknown {} }}} {} {}}]
+    } -result {1 2 1 0 1}
+
+    test layout-order {saved order, repeated placements and denied slots in the grid and tabs} -body {
+        set plan [$registry collect {forum/recent_discussions {limit 1} first} user/account_actions \
+            {forum/recent_discussions {limit 1} second}]
+        set result {}
+        foreach layout {grid tabs} {
+            set ::widgettest::reads {}
+            set fields {widget_labels {M {first {S {First list}} second {S {Second list}}}}}
+            set html [$registry render {} {} {} widgets/$layout.jinja $fields -widgets $plan \
+                -order {removed second user/account_actions second}]
+            lappend result [string match {*data-widget-key="second"*data-widget-key="first"*} $html] \
+                [regexp {user/account_actions|removed} $html] [llength [::widgettest::forum_reads]]
+        }
+        lappend result [regexp {role="tab">Second list</button>.*role="tab">First list</button>} $html]
+    } -result {1 0 1 1 0 1 1}
+
+    test account-member {dashboard and /members share the controls and the real sign-out POST} -body {
+        set headers [dict create cookie $cookie]
+        set html [dict get [::widgettest::dispatch $headers] body]
+        set account [dict get [$router dispatch [dict create method GET headers $headers path /members] {addr 127.0.0.1}] body]
+        set regex {(?s)<p class="account-identity">.*?<a class="account-danger"[^>]*>Close account</a></p>}
+        regexp $regex $html controls
+        regexp $regex $account original
+        set csrf [::ttrek::web::user::csrf_token $auth $token]
+        set response [$router dispatch [dict create method POST path /members/logout \
+            headers [dict merge $headers {origin http://localhost:8080 content-type application/x-www-form-urlencoded}] body "csrf=$csrf"] {addr 127.0.0.1}]
+        list [expr {$controls eq $original}] [string match {*action="/members/logout"*} $html] \
+            [expr {[string first $csrf $html] >= 0}] [dict get $response statusCode] \
+            [string match {*Sign out*} [dict get [::widgettest::dispatch $headers] body]]
+    } -result {1 1 1 200 0}
+} finally {
+    trace remove execution ::tpersist::db_execute enter ::widgettest::record
+    if {[info exists registry]} {$registry destroy}
+    $router destroy
+    ::tpersist::db_disconnect $db
+    ::tink::unregister_keyset $aead
+    ::tink::unregister_keyset $mac
+}
+set failed $::tcltest::numTests(Failed)
+::tcltest::cleanupTests
+exit [expr {$failed != 0}]

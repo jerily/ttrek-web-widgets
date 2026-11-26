@@ -1,0 +1,17 @@
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.widget-panel {
+  border: 1px solid #ccd3d9;
+  padding: 1rem 1.25rem;
+  border-radius: .5rem;
+  min-width: 0;
+}
+.widget-panel > header, .widget-tablist { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.widget-panel h2 { margin: 0 auto .5rem 0; }
+.widget-moves button, .widget-tablist button { font: inherit; cursor: pointer; }
+.widget-tablist button[aria-selected="true"] { font-weight: bold; border-bottom: .2rem solid currentColor; }
+.widget-tablist[hidden], .widget-panel[hidden] { display: none; }

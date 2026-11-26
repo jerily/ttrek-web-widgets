@@ -1,0 +1,43 @@
+package require tcltest
+namespace import ::tcltest::test
+set root [file dirname [file dirname [file normalize [info script]]]]
+lappend auto_path $root
+package require ttrek-web-widgets 0.1.0
+namespace eval ::widgettest {}
+
+test protected-provider {check permission before callbacks and require a bounded query before execution} -setup {
+    set testdir [::tcltest::makeDirectory acl-widgets]
+    ::tcltest::makeFile {{
+        "format":"ttrek-web-api/1","package":"plot-records","summary":"Plots.",
+        "mount":{"command":"::plot::mount","docs":"readme.md","prefix":{"option":"-prefix","default":"/plots","allowRoot":false}},
+        "inputs":{},"router":{"engine":"tpathexp","strict":true},"routerMiddleware":[],"routes":[],
+        "widgets":{"namespace":"garden","elements":{
+            "bed":{"template":"summary.jinja","prepare":["::widgettest::bed"],"access":{"permission":"garden.view"}},
+            "all":{"template":"summary.jinja","query":["::widgettest::unbounded"],"format":["::widgettest::unused"]}
+        }}}
+    } api.json $testdir
+    ::ttrek::web::core::register plot-records $testdir
+    set calls 0
+    proc ::widgettest::bed {props request context} {incr ::calls; return {name {S Herb}}}
+    proc ::widgettest::unbounded {props request context} {::tpersist::db_select garden_beds}
+    set garden [::ttrek::web::widgets::Registry new [list apply {{rule req grants} {expr {[dict get $rule permission] in $grants}}}]]
+    set config [list -connection unused -templates {summary.jinja {{{ widget_data.name }}}}]
+    $garden register plot-records {} {*}$config
+} -body {
+    set plan [$garden collect garden/bed]
+    set denied [$garden render {} {} {} [dict get $plan template] {} -widgets $plan]
+    set before $calls
+    set granted [$garden render {} {garden.view} {} [dict get $plan template] {} -widgets $plan]
+    catch {$garden fields [$garden collect garden/all] {} {}} message
+    list $denied $before $granted $calls $message \
+        [catch {$garden register plot-records {} {*}$config}] [$garden list]
+} -cleanup {
+    $garden destroy
+    rename ::widgettest::bed {}
+    rename ::widgettest::unbounded {}
+    ::tcltest::removeDirectory $testdir
+} -result {{} 0 Herb 1 {garden/all requires a SELECT with a row limit} 1 {garden/bed garden/all}}
+
+set failed $::tcltest::numTests(Failed)
+::tcltest::cleanupTests
+exit [expr {$failed != 0}]
