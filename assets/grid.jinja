@@ -1,0 +1,14 @@
+{% include "widgets.jinja" %}
+<div class="widget-grid" data-widget-grid>
+{% for key in widget_order %}
+  <section class="widget-panel" data-widget-key="{{ key }}">
+    <header><h2>{{ widget_labels.get(key, key) }}</h2>
+      <div class="widget-moves" hidden>
+        <button type="button" data-widget-move="-1" aria-label="Move {{ widget_labels.get(key, key) }} earlier">Move up</button>
+        <button type="button" data-widget-move="1" aria-label="Move {{ widget_labels.get(key, key) }} later">Move down</button>
+      </div>
+    </header>
+    {{ widget(key) }}
+  </section>
+{% endfor %}
+</div>

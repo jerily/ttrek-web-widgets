@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.18)
+project(ttrek-web-widgets VERSION 0.1.0 LANGUAGES NONE)
+set(PACKAGE_DIR "lib/ttrek-web-widgets${PROJECT_VERSION}")
+install(FILES pkgIndex.tcl readme.md DESTINATION "${PACKAGE_DIR}")
+install(DIRECTORY library assets examples DESTINATION "${PACKAGE_DIR}")
+
+include(CTest)
+if(BUILD_TESTING)
+    find_program(TCLSH NAMES tclsh9.1 REQUIRED)
+    add_test(NAME registry COMMAND "${TCLSH}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/registry.test")
+    add_test(NAME dashboard COMMAND "${TCLSH}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/widgets.test")
+    set_tests_properties(dashboard PROPERTIES SKIP_RETURN_CODE 77)
+endif()

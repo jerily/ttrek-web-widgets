@@ -1,0 +1,17 @@
+{
+  "name": "ttrek-web-widgets",
+  "version": "0.1.0",
+  "description": "Compose explicitly selected, request-authorized Tcl web widgets in Jinja templates.",
+  "dependencies": {
+    "tcl": ">=9.1.0,<10.0.0",
+    "ttrek-web-core": "^0.1.2",
+    "tjson": "^1.0.30",
+    "jinja2-tcl": "^0.2.0",
+    "tpersist": "^0.1.11"
+  },
+  "build": {"default": [
+    {"cmd": "cd"},
+    {"cmd": "cmake_config", "options": [{"name": "BUILD_TESTING", "value": "OFF"}]},
+    {"cmd": "cmake_install", "config": "Release"}
+  ]}
+}
