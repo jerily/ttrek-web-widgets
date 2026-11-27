@@ -2,7 +2,7 @@
 
 Compose widgets from mounted Tcl packages in a Jinja page. The provider chooses a public name such as `forum/recent_discussions`, declares access and properties in its installed `app.json`, and supplies the presentation. A page lists each widget it wants.
 
-For hosted page handlers and Jinja layout examples, see the [widget manual](docs/widgets.md).
+For hosted page handlers and Jinja layout examples, see the [widget manual](https://github.com/jerily/ttrek.ai/blob/main/docs/widgets.md).
 
 ## Use widgets on a page
 
