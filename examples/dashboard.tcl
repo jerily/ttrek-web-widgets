@@ -16,7 +16,7 @@ proc ::widget_dashboard::mount {router accounts forum} {
         $registry register ttrek-web-user $accounts -templates [dict get $accounts -config templates]
         $registry register ttrek-web-forum $forum -connection [dict get $forum -store -connection] \
             -templates [dict get $forum -config templates]
-        set templates [dict create dashboard.jinja [::ttrek::web::widgets::read_text [file join $directory dashboard.jinja]]]
+        set templates [dict create dashboard.jinja [::ttrek::web::widgets::read_text [file join [file dirname $directory] templates dashboard.jinja]]]
         set handler [list ::ttrek::web::widgets::dispatch $registry $templates \
             ::ttrek::web::user::response ::widget_dashboard::page]
         $router add GET /dashboard [list ::ttrek::web::user::request_dispatch $handler] -strict true
