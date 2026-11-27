@@ -38,9 +38,9 @@ Moving a panel dispatches a bubbling `widgets:reorder` event with the instance k
 ```tcl
 package require ttrek-web-widgets 0.1.1
 set registry [::ttrek::web::widgets::Registry new [list ::ttrek::web::user::widget_access $accounts]]
-$registry register ttrek-web-user $accounts -templates [dict get $accounts -config templates]
+$registry register ttrek-web-user $accounts -templates [dict get $accounts -templates]
 $registry register ttrek-web-forum $forum -connection [dict get $forum -store -connection] \
-    -templates [dict get $forum -config templates]
+    -templates [dict get $forum -templates]
 ```
 
 Each registry belongs to one application. Register the prepared mounts, then destroy the registry when those mounts are released. A package with no widget declaration contributes zero entries. Two providers exporting the same qualified name cause registration to fail. The host supplies its trusted mounts, their connections, and any template overrides. In a hosted application the host discovers exports from the application's existing trusted mounts automatically.
@@ -71,7 +71,7 @@ A widget supplies data in one of two ways. Choose `prepare` for provider logic t
 | `query` | `properties request context` | A `tpersist` SELECT statement with a row limit. For example, `blog/recent_posts` selects active posts for this blog, newest first. The registry executes it on the provider's registered connection. |
 | `format` | `rows` | A dictionary of tjson typed fields. The blog formatter turns each row into a title, publication date and URL that uses the blog's mount prefix. |
 
-In the declaration above, `{"bind": "config"}` passes the prepared mount as the callback's first argument. After the registry checks access, it invokes the chosen callbacks and exposes their fields to the Jinja template as `widget_data`. The template path is relative to the provider's `assets/` directory. Each provider is responsible for filtering its reads to the data visible on its mount.
+In the declaration above, `{"bind": "config"}` passes the prepared mount as the callback's first argument. After the registry checks access, it invokes the chosen callbacks and exposes their fields to the Jinja template as `widget_data`. The template path is relative to the provider's `templates/` directory. Each provider is responsible for filtering its reads to the data visible on its mount.
 
 Property types are `string` and `integer`. Omit `default` to require a property. Use `access: {"signedIn": true}` or `access: {"permission": "forum.moderate"}` on a protected element. Public elements omit `access`. A registry's access command receives `rule request context` and returns a boolean. A registry created without an access command can render public elements.
 

@@ -13,9 +13,11 @@ test protected-provider {check permission before callbacks and require a bounded
         "inputs":{},"router":{"engine":"tpathexp","strict":true},"routerMiddleware":[],"routes":[],
         "widgets":{"namespace":"garden","elements":{
             "bed":{"template":"summary.jinja","prepare":["::widgettest::bed"],"access":{"permission":"garden.view"}},
-            "all":{"template":"summary.jinja","query":["::widgettest::unbounded"],"format":["::widgettest::unused"]}
+            "all":{"template":"all.jinja","query":["::widgettest::unbounded"],"format":["::widgettest::unused"]}
         }}}
     } app.json $testdir
+    set template_dir [::tcltest::makeDirectory templates $testdir]
+    ::tcltest::makeFile {All beds} all.jinja $template_dir
     ::ttrek::web::core::register plot-records $testdir
     set calls 0
     proc ::widgettest::bed {props request context} {incr ::calls; return {name {S Herb}}}

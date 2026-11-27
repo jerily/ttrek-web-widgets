@@ -111,7 +111,7 @@ oo::class create ::ttrek::web::widgets::Registry {
         set options [::ttrek::web::core::options {-connection {} -templates {}} {*}$args]
         set exports [::ttrek::web::widgets::catalog [list $package]]
         if {![dict size $exports]} {return}
-        set assets [file join [::ttrek::web::core::directory $package] assets]
+        set template_dir [file join [::ttrek::web::core::directory $package] templates]
         set additions {}
         set sources {}
         dict for {name element} $exports {
@@ -130,7 +130,7 @@ oo::class create ::ttrek::web::widgets::Registry {
             if {[dict exists $options -templates $template]} {
                 set source [dict get $options -templates $template]
             } else {
-                set source [::ttrek::web::widgets::read_text [file join $assets $template]]
+                set source [::ttrek::web::widgets::read_text [file join $template_dir $template]]
             }
             dict set sources widgets/$name.jinja $source
             dict set additions $name $element
