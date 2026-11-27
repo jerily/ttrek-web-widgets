@@ -1,6 +1,6 @@
 # ttrek-web-widgets
 
-Compose widgets from mounted Tcl packages in a Jinja page. The provider chooses a public name such as `forum/recent_discussions`, declares access and properties in its installed `api.json`, and supplies the presentation. A page lists each widget it wants.
+Compose widgets from mounted Tcl packages in a Jinja page. The provider chooses a public name such as `forum/recent_discussions`, declares access and properties in its installed `app.json`, and supplies the presentation. A page lists each widget it wants.
 
 ## Use widgets on a page
 
@@ -34,7 +34,7 @@ Moving a panel dispatches a bubbling `widgets:reorder` event with the instance k
 ## Register a native provider
 
 ```tcl
-package require ttrek-web-widgets 0.1.0
+package require ttrek-web-widgets 0.1.1
 set registry [::ttrek::web::widgets::Registry new [list ::ttrek::web::user::widget_access $accounts]]
 $registry register ttrek-web-user $accounts -templates [dict get $accounts -config templates]
 $registry register ttrek-web-forum $forum -connection [dict get $forum -store -connection] \
@@ -61,13 +61,21 @@ Import `::ttrek::web::widgets::widget` and `::ttrek::web::widgets::render` into 
 }
 ```
 
-The template path is relative to the provider's `assets/` directory. It receives `widget_data`. Declare either `prepare`, which returns a dictionary of tjson typed fields, or `query` and `format`. A bound `prepare` or `query` prefix receives `properties request context`. A query returns a `tpersist` SELECT with a row limit. The renderer executes it on the registered connection and passes the rows to the bound `format` prefix, which returns typed fields. Every provider scopes its reads to its mount and enforces its data visibility rules.
+A widget supplies data in one of two ways. Choose `prepare` for provider logic that builds the template fields directly. Choose `query` and `format` together for a bounded database read.
+
+| Callback | Arguments after any bound values | Returns |
+| --- | --- | --- |
+| `prepare` | `properties request context` | A dictionary of tjson typed fields. For example, `user/account_actions` looks up the signed-in member, determines which links to show, and supplies a CSRF token for sign-out. |
+| `query` | `properties request context` | A `tpersist` SELECT statement with a row limit. For example, `blog/recent_posts` selects active posts for this blog, newest first. The registry executes it on the provider's registered connection. |
+| `format` | `rows` | A dictionary of tjson typed fields. The blog formatter turns each row into a title, publication date and URL that uses the blog's mount prefix. |
+
+In the declaration above, `{"bind": "config"}` passes the prepared mount as the callback's first argument. After the registry checks access, it invokes the chosen callbacks and exposes their fields to the Jinja template as `widget_data`. The template path is relative to the provider's `assets/` directory. Each provider is responsible for filtering its reads to the data visible on its mount.
 
 Property types are `string` and `integer`. Omit `default` to require a property. Use `access: {"signedIn": true}` or `access: {"permission": "forum.moderate"}` on a protected element. Public elements omit `access`. A registry's access command receives `rule request context` and returns a boolean. A registry created without an access command can render public elements.
 
 ## Try the dashboard
 
-Run the example with Tcl 9.1, the package dependencies, `ttrek-web-user 1.2.0`, `ttrek-web-forum 1.1.0` and their SQLite dependencies on the package path.
+Run the example with Tcl 9.1, the package dependencies, `ttrek-web-user 1.2.1`, `ttrek-web-forum 1.1.1` and their SQLite dependencies on the package path.
 
 ```sh
 tclsh9.1 examples/serve.tcl 8080

@@ -1,6 +1,6 @@
-package require ttrek-web-widgets 0.1.0
-package require ttrek-web-user 1.2.0
-package require ttrek-web-forum 1.1.0
+package require ttrek-web-widgets 0.1.1
+package require ttrek-web-user 1.2.1
+package require ttrek-web-forum 1.1.1
 
 namespace eval ::widget_dashboard {
     variable directory [file dirname [file normalize [info script]]]
