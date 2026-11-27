@@ -2,7 +2,7 @@ package require tcltest
 namespace import ::tcltest::test
 set root [file dirname [file dirname [file normalize [info script]]]]
 lappend auto_path $root
-foreach {provider version} {ttrek-web-user 1.2.0 ttrek-web-forum 1.1.0} {
+foreach {provider version} {ttrek-web-user 1.2.1 ttrek-web-forum 1.1.1} {
     try {
         package require $provider $version
     } trap {TCL PACKAGE UNFOUND} {message options} {
