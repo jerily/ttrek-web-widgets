@@ -102,7 +102,7 @@ oo::class create ::ttrek::web::widgets::Registry {
         set elements {}
         set partials {}
         foreach layout {grid tabs} {
-            set path [file join $::ttrek::web::widgets::root assets $layout.jinja]
+            set path [file join $::ttrek::web::widgets::root templates $layout.jinja]
             dict set partials widgets/$layout.jinja [::ttrek::web::widgets::read_text $path]
         }
     }
@@ -235,7 +235,7 @@ proc ::ttrek::web::widgets::presentation_templates {} {
         set sources [dict create widgets.jinja {{% macro widget(key) %}{% if widget_fragments[key] is defined %}{{ widget_fragments[key] | safe }}{% endif %}{% endmacro %}} \
             widgets/collection.jinja {{% include "widgets.jinja" %}{% for key in widget_order %}{{ widget(key) }}{% endfor %}}]
         foreach layout {grid tabs} {
-            dict set sources widgets/$layout.jinja [read_text [file join $root assets $layout.jinja]]
+            dict set sources widgets/$layout.jinja [read_text [file join $root templates $layout.jinja]]
         }
         set presentationTemplates $sources
     }
