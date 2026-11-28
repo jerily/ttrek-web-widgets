@@ -1,5 +1,5 @@
 package require Tcl 9.1
-package require ttrek-web-core 0.2.0
+package require ttrek-web-core 0.2.3
 package require tjson 1.0.30
 package require jinja2 0.2.0
 package require tpersist
@@ -277,4 +277,4 @@ proc ::ttrek::web::widgets::render {name fields args} {
     {*}$respond 200 $html {text/html; charset=utf-8}
 }
 
-package provide ttrek-web-widgets 0.1.2
+package provide ttrek-web-widgets 0.1.3

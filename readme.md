@@ -36,7 +36,7 @@ Moving a panel dispatches a bubbling `widgets:reorder` event with the instance k
 ## Register a native provider
 
 ```tcl
-package require ttrek-web-widgets 0.1.1
+package require ttrek-web-widgets 0.1.3
 set registry [::ttrek::web::widgets::Registry new [list ::ttrek::web::user::widget_access $accounts]]
 $registry register ttrek-web-user $accounts -templates [dict get $accounts -templates]
 $registry register ttrek-web-forum $forum -connection [dict get $forum -store -connection] \
@@ -77,7 +77,7 @@ Property types are `string` and `integer`. Omit `default` to require a property.
 
 ## Try the dashboard
 
-Run the example with Tcl 9.1, the package dependencies, `ttrek-web-user 1.2.1`, `ttrek-web-forum 1.1.1` and their SQLite dependencies on the package path.
+Run the example with Tcl 9.1, the package dependencies, `ttrek-web-user 2.0.0`, `ttrek-web-forum 1.1.2` and their SQLite dependencies on the package path.
 
 ```sh
 tclsh9.1 examples/serve.tcl 8080

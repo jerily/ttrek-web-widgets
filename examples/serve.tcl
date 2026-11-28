@@ -31,7 +31,7 @@ proc ::widget_dashboard::local_request {context request} {
         dict set request method [dict get $request httpMethod]
         set result [$routes dispatch $request $context]
     } on error {msg opts} {
-        set result [::ttrek::web::user::response 500 {Internal server error} text/plain]
+        set result [::ttrek::web::core::response 500 {Internal server error} text/plain]
     }
     ::twebserver::return_response [dict get $context conn] $result
 }
