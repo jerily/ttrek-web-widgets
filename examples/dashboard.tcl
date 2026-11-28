@@ -1,6 +1,6 @@
-package require ttrek-web-widgets 0.1.1
-package require ttrek-web-user 1.2.1
-package require ttrek-web-forum 1.1.1
+package require ttrek-web-widgets 0.1.3
+package require ttrek-web-user 2.0.0
+package require ttrek-web-forum 1.1.2
 
 namespace eval ::widget_dashboard {
     variable directory [file dirname [file normalize [info script]]]
@@ -18,7 +18,7 @@ proc ::widget_dashboard::mount {router accounts forum} {
             -templates [dict get $forum -templates]
         set templates [dict create dashboard.jinja [::ttrek::web::widgets::read_text [file join [file dirname $directory] templates dashboard.jinja]]]
         set handler [list ::ttrek::web::widgets::dispatch $registry $templates \
-            ::ttrek::web::user::response ::widget_dashboard::page]
+            ::ttrek::web::core::response ::widget_dashboard::page]
         $router add GET /dashboard [list ::ttrek::web::user::request_dispatch $handler] -strict true
         foreach name {widgets.css widgets.js} {
             set asset [::ttrek::web::widgets::asset $name]
@@ -35,5 +35,5 @@ proc ::widget_dashboard::page {request context params} {
 }
 
 proc ::widget_dashboard::asset {asset request context params} {
-    ::ttrek::web::user::response 200 [dict get $asset body] [dict get $asset type]
+    ::ttrek::web::core::response 200 [dict get $asset body] [dict get $asset type]
 }
