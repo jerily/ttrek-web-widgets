@@ -25,12 +25,15 @@ proc ::ttrek::web::widgets::asset {name} {
 # The host supplies the package names from its trusted mounts.
 proc ::ttrek::web::widgets::catalog {packages} {
     set elements {}
-    foreach package $packages {
+    foreach provider $packages {
+        lassign [split $provider @] package instance
         set manifest [::ttrek::web::core::manifest $package]
         if {![dict exists $manifest widgets]} continue
         set widgets [dict get $manifest widgets]
         dict for {local element} [dict get $widgets elements] {
-            set name [dict get $widgets namespace]/$local
+            set namespace [dict get $widgets namespace]
+            if {$instance ne {}} {append namespace _ $instance}
+            set name $namespace/$local
             if {[dict exists $elements $name]} {error "duplicate widget: $name"}
             dict set elements $name $element
         }
@@ -111,7 +114,7 @@ oo::class create ::ttrek::web::widgets::Registry {
         set options [::ttrek::web::core::options {-connection {} -templates {}} {*}$args]
         set exports [::ttrek::web::widgets::catalog [list $package]]
         if {![dict size $exports]} {return}
-        set template_dir [file join [::ttrek::web::core::directory $package] templates]
+        set template_dir [file join [::ttrek::web::core::directory [lindex [split $package @] 0]] templates]
         set additions {}
         set sources {}
         dict for {name element} $exports {
@@ -274,4 +277,4 @@ proc ::ttrek::web::widgets::render {name fields args} {
     {*}$respond 200 $html {text/html; charset=utf-8}
 }
 
-package provide ttrek-web-widgets 0.1.1
+package provide ttrek-web-widgets 0.1.2
