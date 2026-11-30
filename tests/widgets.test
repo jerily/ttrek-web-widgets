@@ -116,9 +116,9 @@ try {
         set response [$router dispatch [dict create method POST path /members/logout \
             headers [dict merge $headers {origin http://localhost:8080 content-type application/x-www-form-urlencoded}] body "csrf=$csrf"] {addr 127.0.0.1}]
         list [expr {$controls eq $original}] [string match {*action="/members/logout"*} $html] \
-            [expr {[string first $csrf $html] >= 0}] [dict get $response statusCode] \
+            [expr {[string first $csrf $html] >= 0}] [dict get $response statusCode] [dict get $response headers Location] \
             [string match {*Sign out*} [dict get [::widgettest::dispatch $headers] body]]
-    } -result {1 1 1 200 0}
+    } -result {1 1 1 303 /members/login 0}
 } finally {
     trace remove execution ::tpersist::db_execute enter ::widgettest::record
     if {[info exists registry]} {$registry destroy}

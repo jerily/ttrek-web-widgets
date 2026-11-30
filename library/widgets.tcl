@@ -197,7 +197,7 @@ oo::class create ::ttrek::web::widgets::Registry {
         set library "{% macro _render_registered_widget(kind, widget_data) %}${branches}{% endmacro %}"
         append library {{% macro widget(key) %}{% if widget_instances[key] is defined %}{{ _render_registered_widget(widget_instances[key].kind, widget_instances[key].data) }}{% endif %}{% endmacro %}}
         set cachedTemplates [dict merge $partials [dict create widgets.jinja $library widgets/collection.jinja \
-            {{% include "widgets.jinja" %}{% for key in widget_order %}{{ widget(key) }}{% endfor %}}]]
+            [::ttrek::web::widgets::read_text [file join $::ttrek::web::widgets::root templates collection.jinja]]]]
     }
 
     # For a hosted page, only provider templates see the underlying model.
@@ -235,9 +235,8 @@ proc ::ttrek::web::widgets::presentation_templates {} {
     variable root
     variable presentationTemplates
     if {![info exists presentationTemplates]} {
-        set sources [dict create widgets.jinja {{% macro widget(key) %}{% if widget_fragments[key] is defined %}{{ widget_fragments[key] | safe }}{% endif %}{% endmacro %}} \
-            widgets/collection.jinja {{% include "widgets.jinja" %}{% for key in widget_order %}{{ widget(key) }}{% endfor %}}]
-        foreach layout {grid tabs} {
+        set sources [dict create widgets.jinja [read_text [file join $root templates widgets.jinja]]]
+        foreach layout {collection grid tabs} {
             dict set sources widgets/$layout.jinja [read_text [file join $root templates $layout.jinja]]
         }
         set presentationTemplates $sources
@@ -277,4 +276,4 @@ proc ::ttrek::web::widgets::render {name fields args} {
     {*}$respond 200 $html {text/html; charset=utf-8}
 }
 
-package provide ttrek-web-widgets 0.1.3
+package provide ttrek-web-widgets 0.1.4

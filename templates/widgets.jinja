@@ -1,0 +1,1 @@
+{% macro widget(key) %}{% if widget_fragments[key] is defined %}{{ widget_fragments[key] | safe }}{% endif %}{% endmacro %}

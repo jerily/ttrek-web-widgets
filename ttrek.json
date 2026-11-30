@@ -1,6 +1,6 @@
 {
   "name": "ttrek-web-widgets",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Compose explicitly selected, request-authorized Tcl web widgets in Jinja templates.",
   "dependencies": {
     "tcl": ">=9.1.0,<10.0.0",
