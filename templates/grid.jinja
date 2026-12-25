@@ -1,0 +1,14 @@
+{% include "widgets.jinja" %}
+<div class="widget-grid" data-widget-grid data-drag-module="{{ ttrek_drag_module }}" data-reorder-help="{{ widget('widgets_ui:reorder_help') }}" data-position="{{ widget('widgets_ui:position') }}"{% if widget_order_scope is defined %} data-order-scope="{{ widget_order_scope }}"{% endif %}>
+{% for key in widget_order %}
+  <section class="widget-panel" data-widget-key="{{ key }}" data-drag-key="{{ key }}">
+    <header><h2>{% if widget_links is defined and widget_links[key] is defined %}<a href="{{ widget_links[key] }}">{{ widget_labels[key] }}</a>{% elif widget_labels is defined and widget_labels[key] is defined %}{{ widget_labels[key] }}{% else %}{{ widget(widget_label_keys.get(key, "")) or key }}{% endif %}</h2>
+      <button type="button" class="widget-grip" data-drag-handle hidden aria-pressed="false"
+        aria-label="{{ widget("widgets_ui:reorder_value") | replace("%value%", (widget_labels[key] | e if widget_labels is defined and widget_labels[key] is defined else (widget(widget_label_keys.get(key, "")) or (key | e)))) }}"
+        title="{{ widget("widgets_ui:reorder_help") }}"><span aria-hidden="true">⠿</span></button>
+    </header>
+    {{ widget(key) }}
+  </section>
+{% endfor %}
+</div>
+<p class="widget-order-status" role="status"></p>

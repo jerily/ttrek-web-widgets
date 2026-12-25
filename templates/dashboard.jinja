@@ -1,0 +1,4 @@
+{% include "widgets.jinja" %}<!doctype html>
+<html lang="{{ locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ widget("widgets_ui:dashboard") }}</title><link rel="stylesheet" href="{{ ttrek_cdn['ttrek-web-widgets/assets/widgets.css'] or '/dashboard/widgets.css' }}"><script type="module" src="{{ ttrek_cdn['ttrek-web-widgets/assets/widgets.js'] or '/dashboard/widgets.js' }}"></script></head>
+<body><main><h1>{{ widget("widgets_ui:dashboard") }}</h1>{% include "widgets/grid.jinja" %}</main><footer>{% include "i18n-edit.jinja" %}</footer></body></html>

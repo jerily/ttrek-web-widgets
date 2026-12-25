@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {"key": "dashboard", "translations": {"en": "Dashboard"}},
+    {"key": "position", "translations": {"en": "Position %position% of %count%."}, "placeholders": ["%position%", "%count%"]},
+    {"key": "reorder_help", "translations": {"en": "Drag to move. For keyboard, activate the grip, use the arrow keys, then press Enter to save or Escape to cancel."}},
+    {"key": "reorder_value", "translations": {"en": "Reorder %value%"}, "placeholders": ["%value%"]},
+    {"key": "recent_discussions", "translations": {"en": "Recent discussions"}},
+    {"key": "sections", "translations": {"en": "Sections"}},
+    {"key": "your_account", "translations": {"en": "Your account"}}
+  ]
+}

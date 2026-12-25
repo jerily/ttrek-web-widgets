@@ -1,0 +1,9 @@
+{% include "widgets.jinja" %}
+<div data-widget-tabs>
+  <div class="widget-tablist" role="tablist" aria-label="{{ widget(widget_tab_label_key | default("widgets_ui:sections")) }}" hidden>
+    {% for key in widget_order %}<button type="button" role="tab">{{ widget(widget_label_keys.get(key, "")) or key }}</button>{% endfor %}
+  </div>
+  {% for key in widget_order %}
+    <section class="widget-panel" data-widget-key="{{ key }}"><h2>{{ widget(widget_label_keys.get(key, "")) or key }}</h2>{{ widget(key) }}</section>
+  {% endfor %}
+</div>

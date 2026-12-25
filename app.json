@@ -1,0 +1,8 @@
+{
+  "format": "ttrek-web-app/1",
+  "package": "ttrek-web-widgets",
+  "summary": "Reusable widget layout styles and interactions.",
+  "routerMiddleware": [],
+  "routes": [],
+  "cdn": {"files": ["assets/widgets.css", "assets/widgets.js"]}
+}
